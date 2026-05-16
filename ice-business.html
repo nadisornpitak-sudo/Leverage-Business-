@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>🧊 Solo Ice Business</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Sarabun',sans-serif;background:#0C2340;color:#1a2a3a}
+#app{max-width:480px;margin:0 auto;background:#F0F7FF;height:100vh;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.topbar{background:#0C2340;padding:env(safe-area-inset-top,12px) 20px 12px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.topbar-logo{width:38px;height:38px;background:#0EA5E9;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.topbar h1{color:#fff;font-size:17px;font-weight:700;letter-spacing:-0.3px}
+.topbar p{color:#7FBADC;font-size:11px;margin-top:1px}
+.page-wrap{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.page{padding:16px 16px 20px}
+.bottomnav{background:#fff;border-top:1px solid #e2eaf2;display:flex;flex-shrink:0;padding-bottom:env(safe-area-inset-bottom,0)}
+.nav-btn{flex:1;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;border:none;background:none;cursor:pointer;color:#94a3b8;font-size:9px;font-weight:600;font-family:'Sarabun',sans-serif;transition:color .15s;letter-spacing:.2px}
+.nav-btn.active{color:#0EA5E9}
+.nav-btn i{font-size:22px}
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.kpi{background:#0C2340;border-radius:14px;padding:14px 16px;color:#fff}
+.kpi.green{background:#065F46}
+.kpi.blue{background:linear-gradient(135deg,#0C2340 0%,#0EA5E9 100%)}
+.kpi.full{grid-column:1/-1}
+.kpi label{font-size:10px;color:rgba(255,255,255,.6);display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.kpi .val{font-size:24px;font-weight:700;letter-spacing:-0.5px}
+.kpi .sub{font-size:11px;color:rgba(255,255,255,.45);margin-top:3px}
+/* Section */
+.section-title{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.6px;margin:14px 0 8px}
+/* Zone list */
+.zone-card{background:#fff;border-radius:14px;padding:4px 14px;margin-bottom:12px}
+.zone-row{display:flex;align-items:center;padding:11px 0;border-bottom:1px solid #f1f5f9}
+.zone-row:last-child{border-bottom:none}
+.zone-dot{width:8px;height:8px;border-radius:50%;background:#0EA5E9;margin-right:10px;flex-shrink:0}
+.zone-name{flex:1;font-size:14px}
+.zone-val{font-size:14px;font-weight:700;color:#0C2340}
+/* Card form */
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px}
+.card h3{font-size:15px;font-weight:700;margin-bottom:14px;color:#0C2340;display:flex;align-items:center;gap:8px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;font-weight:700;color:#64748b;margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px}
+.field input,.field select{width:100%;padding:11px 13px;border:1.5px solid #e2eaf2;border-radius:11px;font-size:15px;font-family:'Sarabun',sans-serif;background:#fff;color:#1a2a3a;outline:none;-webkit-appearance:none;appearance:none}
+.field input:focus,.field select:focus{border-color:#0EA5E9}
+.qty-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qty-box{background:#EFF6FF;border-radius:11px;padding:10px 12px;border:1.5px solid #DBEAFE}
+.qty-box label{font-size:10px;color:#3B82F6;font-weight:700;display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px}
+.qty-box input{width:100%;border:none;background:none;font-size:18px;font-weight:700;color:#0C2340;outline:none;font-family:'Sarabun',sans-serif}
+.total-bar{background:#0C2340;border-radius:13px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;margin:12px 0}
+.total-bar .tlabel{color:rgba(255,255,255,.65);font-size:13px}
+.total-bar .amount{color:#fff;font-size:22px;font-weight:700}
+.btn{width:100%;padding:15px;border:none;border-radius:13px;font-size:16px;font-weight:700;font-family:'Sarabun',sans-serif;cursor:pointer;transition:.15s}
+.btn-primary{background:#0EA5E9;color:#fff}
+.btn-primary:active{opacity:.85;transform:scale(.98)}
+.btn-primary:disabled{background:#cbd5e1;cursor:not-allowed;transform:none}
+.btn-danger{background:#FEE2E2;color:#DC2626;margin-top:8px}
+/* Toast */
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#065F46;color:#fff;padding:12px 24px;border-radius:13px;font-size:14px;font-weight:700;z-index:9999;pointer-events:none;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.25);animation:fadeup .3s ease}
+@keyframes fadeup{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+/* Transaction list */
+.tx-item{display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid #f1f5f9}
+.tx-item:last-child{border-bottom:none}
+.tx-left .tname{font-size:14px;font-weight:700;color:#0C2340}
+.tx-left .tmeta{font-size:11px;color:#94a3b8;margin-top:3px;line-height:1.5}
+.tx-right{text-align:right;flex-shrink:0;margin-left:10px}
+.tx-right .tamt{font-size:15px;font-weight:700;color:#0C2340}
+.tx-tag{font-size:10px;padding:3px 9px;border-radius:20px;display:inline-block;margin-top:4px;font-weight:600}
+.tag-zone{background:#E0F2FE;color:#0369A1}
+.tag-sup{background:#F0FDF4;color:#166534}
+/* Customer */
+.cust-item{display:flex;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9;gap:10px}
+.cust-item:last-child{border-bottom:none}
+.cust-avatar{width:38px;height:38px;border-radius:10px;background:#DBEAFE;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#1D4ED8;flex-shrink:0}
+.cust-name{flex:1;font-size:14px;font-weight:600;color:#0C2340}
+.cust-zone{font-size:11px;color:#94a3b8}
+.cust-amt{font-size:14px;font-weight:700;color:#0C2340;flex-shrink:0}
+/* Pills */
+.tab-row{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tab-pill{padding:6px 13px;border-radius:20px;border:1.5px solid #e2eaf2;background:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:'Sarabun',sans-serif;color:#64748b;transition:.15s;white-space:nowrap}
+.tab-pill.active{background:#0C2340;color:#fff;border-color:#0C2340}
+.empty{text-align:center;padding:50px 20px;color:#94a3b8;font-size:14px}
+.empty i{font-size:48px;display:block;margin-bottom:10px;opacity:.4}
+.price-info{background:#EFF6FF;border-radius:11px;padding:10px 13px;font-size:12px;color:#1D4ED8;margin-top:-4px;margin-bottom:12px;line-height:1.8;font-weight:600}
+/* Summary badge */
+.month-badge{background:#F0FDF4;color:#166534;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;display:inline-flex;align-items:center;gap:4px;margin-bottom:14px}
+.gp-bar{background:#F0FDF4;border-radius:11px;padding:11px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.gp-bar span{font-size:13px;color:#166534;font-weight:600}
+.gp-bar strong{font-size:16px;font-weight:700;color:#065F46}
+/* Delete btn */
+.del-btn{background:none;border:none;color:#ef4444;cursor:pointer;padding:4px;font-size:18px;opacity:.6;flex-shrink:0}
+.del-btn:active{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-logo">🧊</div>
+    <div>
+      <h1>Solo Ice Business</h1>
+      <p id="month-label">ระบบจัดการธุรกิจน้ำแข็ง</p>
+    </div>
+  </div>
+  <div class="page-wrap" id="page-wrap">
+    <div class="page" id="page-content"></div>
+  </div>
+  <nav class="bottomnav">
+    <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')"><i class="ti ti-layout-dashboard"></i>Dashboard</button>
+    <button class="nav-btn" data-tab="sale" onclick="switchTab('sale')"><i class="ti ti-circle-plus"></i>บันทึกขาย</button>
+    <button class="nav-btn" data-tab="purchase" onclick="switchTab('purchase')"><i class="ti ti-package"></i>บันทึกซื้อ</button>
+    <button class="nav-btn" data-tab="history" onclick="switchTab('history')"><i class="ti ti-history"></i>ประวัติ</button>
+    <button class="nav-btn" data-tab="customers" onclick="switchTab('customers')"><i class="ti ti-users"></i>ลูกค้า</button>
+  </nav>
+</div>
+
+<script>
+const ZONES=["ดินแดง","รางน้ำ","พญาไท","กระทรวงอุตสาหกรรม","มั่นสิน","กิ่งเพชร"];
+const PRODUCTS=["หลอดเล็ก","หลอดใหญ่","บด","ก้อน"];
+const SUPPLIERS=["ทิพย์ประเสิรฐ","อนุเสาวรีย์","เจ้าอื่น"];
+const PRICES={
+  "ดินแดง":{หลอดเล็ก:55,หลอดใหญ่:55,บด:55,ก้อน:80},
+  "รางน้ำ":{หลอดเล็ก:55,หลอดใหญ่:55,บด:55,ก้อน:80},
+  "พญาไท":{หลอดเล็ก:60,หลอดใหญ่:60,บด:60,ก้อน:80},
+  "กระทรวงอุตสาหกรรม":{หลอดเล็ก:60,หลอดใหญ่:60,บด:60,ก้อน:80},
+  "มั่นสิน":{หลอดเล็ก:60,หลอดใหญ่:60,บด:60,ก้อน:80},
+  "กิ่งเพชร":{หลอดเล็ก:65,หลอดใหญ่:65,บด:70,ก้อน:80},
+};
+const SUP_PRICES={
+  "ทิพย์ประเสิรฐ":{หลอดเล็ก:29,หลอดใหญ่:29,บด:29,ก้อน:null,gp:3},
+  "อนุเสาวรีย์":{หลอดเล็ก:29,หลอดใหญ่:29,บด:29,ก้อน:null,gp:0},
+  "เจ้าอื่น":{หลอดเล็ก:null,หลอดใหญ่:null,บด:null,ก้อน:160,gp:8},
+};
+const CUSTOMERS={
+  "ดินแดง":["น้าเอ๋","น้านิด","โทรศัพท์","เกาเหลา","ร้านริม","โจ้ก","กาแฟข้างหลัง","โรงเรียน","ก๋วยเตี๋ยว","ข้าวแกงราตรี","ตามสั่งป้าติ๋ม","ลูกชิ้น","ตาจวบ","โบสถ์","ไทย-ญี่ปุ่น","ส้มตำหลังบ้าน","ซ่อมรถ","ส้มตำ","หมูกระทะ"],
+  "รางน้ำ":["ข้าวกล่อง","ข้าวผัด","เวียดนาม","ขนมหวาน","กาแฟ","น้องเบญ","เท็ก","บาร์ฝรั่ง","คาราโอเกะ"],
+  "พญาไท":["กาแฟสกอ","ขนมหวานชั้นบน","ลอค 1","ลอค 3","ลอค 4","ลอค 5","ขายของหลังโรงพัก","ก๋วยเตี๋ยว","ข้าวแกง"],
+  "กระทรวงอุตสาหกรรม":["น้ำส้ม","ตามสั่ง กรมทางหลวง","ขนมจีน กรมทางหลวง","ก๋วยเตี๋ยว","มาลัย","กระทรวงพลังงาน","ส้มตำ","กระท่อม","ขายของ"],
+  "มั่นสิน":["มั่นสิน"],
+  "กิ่งเพชร":["ขนมปังซอย 7","โรตีนิส","เจ๊เก๋","กาแฟถังแดง","ข้าวผัดอีอ้วน","โจ๊กซอย 7","หัวปลาผู้ชาย","หัวปลาผู้หญิง","ขายผ้า","โรตีซอย 5","ขนมปังซอย 5","หน้าประตูผู้หญิง","กาแฟตาแก้ว","บ้านหมอ","มาลี","กาแฟเสริมสวย","ข้าวมันไก่ซอย 5","ข้าวแกงซอย 5","โจ๊กซอย 5","ปาท่องโก๋ซอย 5","กาแฟซอย 7","ส้มตำ","ขายข้าว","ไชก้วย","มาลัยแยก","ส้มตำแยก","ถังเขียว","ป้าก้อน","ใบกระท่อมซอย 7","มาลัยชั้น 3","กาแฟขายยา","บังหนวด","พิศมัย","ไก่ปิ้ง","โรตีนิสริมถนน","กุ้งเผา","ขาหมูซอย 7","ลูกชิ้นเซเว่น","ส้มตำขาหมู","ขายของพม่า","ตาปุ๊","อิสลาม","กล้วยทอด","ขาหมู","ปลาหมึก"],
+};
+
+// State
+let currentTab="dashboard";
+let histTab="sales";
+let custSearch="";
+let custZone="all";
+let sales=JSON.parse(localStorage.getItem("ice_sales")||"[]");
+let purchases=JSON.parse(localStorage.getItem("ice_purchases")||"[]");
+
+// Persist
+function save(){
+  localStorage.setItem("ice_sales",JSON.stringify(sales));
+  localStorage.setItem("ice_purchases",JSON.stringify(purchases));
+}
+
+// Utils
+const fmt=n=>"฿"+Math.round(n).toLocaleString("th-TH");
+const todayStr=()=>new Date().toISOString().split("T")[0];
+const isThisMonth=d=>{const now=new Date(),dt=new Date(d);return dt.getMonth()===now.getMonth()&&dt.getFullYear()===now.getFullYear();};
+const h=s=>s; // passthrough (we set innerHTML)
+
+function showToast(msg){
+  const t=document.createElement("div");
+  t.className="toast";t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2400);
+}
+
+function switchTab(tab){
+  currentTab=tab;
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+  document.getElementById("page-wrap").scrollTop=0;
+  render();
+}
+
+function render(){
+  const el=document.getElementById("page-content");
+  if(currentTab==="dashboard") el.innerHTML=renderDashboard();
+  else if(currentTab==="sale") el.innerHTML=renderSaleForm();
+  else if(currentTab==="purchase") el.innerHTML=renderPurchaseForm();
+  else if(currentTab==="history") el.innerHTML=renderHistory();
+  else if(currentTab==="customers") el.innerHTML=renderCustomers();
+}
+
+// ── DASHBOARD ──────────────────────────────────────────
+function renderDashboard(){
+  const now=new Date();
+  const monthName=now.toLocaleDateString("th-TH",{month:"long",year:"numeric"});
+  document.getElementById("month-label").textContent=monthName;
+
+  const mSales=sales.filter(s=>isThisMonth(s.date));
+  const mPurch=purchases.filter(p=>isThisMonth(p.date));
+  const rev=mSales.reduce((a,s)=>a+s.total,0);
+  const cost=mPurch.reduce((a,p)=>a+p.cost,0);
+  const gp=rev-cost;
+
+  const zoneRev={};
+  ZONES.forEach(z=>zoneRev[z]=0);
+  mSales.forEach(s=>{if(zoneRev[s.zone]!==undefined)zoneRev[s.zone]+=s.total;});
+
+  const zoneRows=ZONES.map(z=>`
+    <div class="zone-row">
+      <div class="zone-dot"></div>
+      <span class="zone-name">${z}</span>
+      <span class="zone-val">${zoneRev[z]>0?fmt(zoneRev[z]):"-"}</span>
+    </div>`).join("");
+
+  return `
+    <div class="kpi-grid">
+      <div class="kpi blue full">
+        <label>รายได้เดือนนี้</label>
+        <div class="val">${fmt(rev)}</div>
+        <div class="sub">${mSales.length} รายการขาย</div>
+      </div>
+      <div class="kpi">
+        <label>ต้นทุน</label>
+        <div class="val" style="font-size:20px">${fmt(cost)}</div>
+        <div class="sub">${mPurch.length} รายการซื้อ</div>
+      </div>
+      <div class="kpi green">
+        <label>กำไรขั้นต้น</label>
+        <div class="val" style="font-size:20px">${fmt(gp)}</div>
+        <div class="sub">${rev>0?Math.round(gp/rev*100):0}% margin</div>
+      </div>
+    </div>
+    <div class="section-title">รายได้ตามโซน — เดือนนี้</div>
+    <div class="zone-card">${zoneRows}</div>
+    <div class="section-title">รายการล่าสุด</div>
+    <div class="card" style="padding:4px 14px">
+      ${sales.length===0?`<div class="empty" style="padding:20px"><i class="ti ti-receipt-off"></i>ยังไม่มีรายการ</div>`:
+        sales.slice(0,5).map(s=>`
+          <div class="tx-item">
+            <div class="tx-left">
+              <div class="tname">${s.customer}</div>
+              <div class="tmeta">${s.date}</div>
+            </div>
+            <div class="tx-right">
+              <div class="tamt">${fmt(s.total)}</div>
+              <span class="tx-tag tag-zone">${s.zone}</span>
+            </div>
+          </div>`).join("")}
+    </div>`;
+}
+
+// ── SALE FORM ──────────────────────────────────────────
+let saleState={date:todayStr(),zone:"",customer:"",qty:{หลอดเล็ก:"",หลอดใหญ่:"",บด:"",ก้อน:""}};
+
+function renderSaleForm(){
+  const {date,zone,customer,qty}=saleState;
+  const customers=zone?CUSTOMERS[zone]||[]:[];
+  const unitP=zone&&PRICES[zone]?PRICES[zone]:{};
+  const total=PRODUCTS.reduce((s,p)=>{
+    const q=parseFloat(qty[p])||0;
+    return s+q*(unitP[p]||0);
+  },0);
+  const hasQty=PRODUCTS.some(p=>parseFloat(qty[p])>0);
+
+  const custOpts=customers.map(c=>`<option value="${c}"${customer===c?" selected":""}>${c}</option>`).join("");
+  const qtyBoxes=PRODUCTS.map(p=>`
+    <div class="qty-box">
+      <label>${p}${unitP[p]?" (฿"+unitP[p]+")":""}</label>
+      <input type="number" min="0" inputmode="numeric" placeholder="0"
+        value="${qty[p]}" onchange="updateSaleQty('${p}',this.value)"/>
+    </div>`).join("");
+
+  const priceInfo=zone?`<div class="price-info">
+    หลอดเล็ก ฿${unitP.หลอดเล็ก} · หลอดใหญ่ ฿${unitP.หลอดใหญ่} · บด ฿${unitP.บด} · ก้อน ฿${unitP.ก้อน}
+  </div>`:"";
+
+  return `
+    <div class="card">
+      <h3><i class="ti ti-circle-plus" style="color:#0EA5E9"></i>บันทึกการขาย</h3>
+      <div class="field">
+        <label>วันที่</label>
+        <input type="date" value="${date}" onchange="saleState.date=this.value"/>
+      </div>
+      <div class="field">
+        <label>โซน</label>
+        <select onchange="updateSaleZone(this.value)">
+          <option value="">-- เลือกโซน --</option>
+          ${ZONES.map(z=>`<option value="${z}"${zone===z?" selected":""}>${z}</option>`).join("")}
+        </select>
+      </div>
+      ${zone?`
+      <div class="field">
+        <label>ลูกค้า</label>
+        <select onchange="saleState.customer=this.value">
+          <option value="">-- เลือกลูกค้า --</option>
+          ${custOpts}
+        </select>
+      </div>
+      ${priceInfo}
+      <div class="field">
+        <label>จำนวน (ถุง / ถัง)</label>
+        <div class="qty-grid">${qtyBoxes}</div>
+      </div>`:""}
+      ${total>0?`<div class="total-bar"><span class="tlabel">ยอดรวม</span><span class="amount">${fmt(total)}</span></div>`:""}
+      <button class="btn btn-primary" ${!zone||!customer||!hasQty?"disabled":""} onclick="submitSale()">บันทึกการขาย</button>
+    </div>`;
+}
+
+function updateSaleZone(z){saleState.zone=z;saleState.customer="";saleState.qty={หลอดเล็ก:"",หลอดใหญ่:"",บด:"",ก้อน:""};render();}
+function updateSaleQty(p,v){saleState.qty[p]=v;render();}
+function submitSale(){
+  const {date,zone,customer,qty}=saleState;
+  const unitP=PRICES[zone];
+  const total=PRODUCTS.reduce((s,p)=>{const q=parseFloat(qty[p])||0;return s+q*(unitP[p]||0);},0);
+  const qtyClean={};PRODUCTS.forEach(p=>qtyClean[p]=parseFloat(qty[p])||0);
+  sales.unshift({id:Date.now(),date,zone,customer,qty:qtyClean,total});
+  save();
+  saleState={date:todayStr(),zone:"",customer:"",qty:{หลอดเล็ก:"",หลอดใหญ่:"",บด:"",ก้อน:""}};
+  showToast("✓ บันทึกการขายแล้ว");
+  switchTab("dashboard");
+}
+
+// ── PURCHASE FORM ──────────────────────────────────────
+let purState={date:todayStr(),supplier:"",product:"",qty:""};
+
+function renderPurchaseForm(){
+  const {date,supplier,product,qty}=purState;
+  const supData=supplier?SUP_PRICES[supplier]:null;
+  const availProds=supData?PRODUCTS.filter(p=>supData[p]!==null):[];
+  const unitCost=supData&&product?supData[product]:null;
+  const gp=supData?supData.gp:0;
+  const cost=(parseFloat(qty)||0)*(unitCost||0);
+  const gpTotal=(parseFloat(qty)||0)*gp;
+
+  return `
+    <div class="card">
+      <h3><i class="ti ti-package" style="color:#0EA5E9"></i>บันทึกการซื้อ</h3>
+      <div class="field">
+        <label>วันที่</label>
+        <input type="date" value="${date}" onchange="purState.date=this.value"/>
+      </div>
+      <div class="field">
+        <label>ซัพพลายเออร์</label>
+        <select onchange="updatePurSupplier(this.value)">
+          <option value="">-- เลือกซัพพลายเออร์ --</option>
+          ${SUPPLIERS.map(s=>`<option value="${s}"${supplier===s?" selected":""}>${s}</option>`).join("")}
+        </select>
+      </div>
+      ${supplier?`
+      <div class="field">
+        <label>รายการสินค้า</label>
+        <select onchange="purState.product=this.value;purState.qty='';render()">
+          <option value="">-- เลือกสินค้า --</option>
+          ${availProds.map(p=>`<option value="${p}"${product===p?" selected":""}>${p} — ฿${SUP_PRICES[supplier][p]}/ถุง</option>`).join("")}
+        </select>
+      </div>`:""}
+      ${product?`
+      <div class="field">
+        <label>จำนวน (ถุง/ถัง)</label>
+        <input type="number" min="0" inputmode="numeric" placeholder="0"
+          value="${qty}" onchange="purState.qty=this.value;render()"/>
+      </div>`:""}
+      ${cost>0?`
+        <div class="total-bar"><span class="tlabel">ราคาซื้อรวม</span><span class="amount">${fmt(cost)}</span></div>
+        <div class="gp-bar"><span>ค่า GP (฿${gp} × ${qty} ถุง)</span><strong>${fmt(gpTotal)}</strong></div>`:""}
+      <button class="btn btn-primary" ${!supplier||!product||!(parseFloat(qty)>0)?"disabled":""} onclick="submitPurchase()">บันทึกการซื้อ</button>
+    </div>`;
+}
+
+function updatePurSupplier(s){purState.supplier=s;purState.product="";purState.qty="";render();}
+function submitPurchase(){
+  const {date,supplier,product,qty}=purState;
+  const supData=SUP_PRICES[supplier];
+  const unitCost=supData[product];
+  const cost=(parseFloat(qty)||0)*unitCost;
+  const gpTotal=(parseFloat(qty)||0)*supData.gp;
+  purchases.unshift({id:Date.now(),date,supplier,product,qty:parseFloat(qty)||0,cost,gpTotal});
+  save();
+  purState={date:todayStr(),supplier:"",product:"",qty:""};
+  showToast("✓ บันทึกการซื้อแล้ว");
+  switchTab("dashboard");
+}
+
+// ── HISTORY ────────────────────────────────────────────
+function renderHistory(){
+  const isSales=histTab==="sales";
+  const list=isSales?sales:purchases;
+
+  const items=list.length===0
+    ?`<div class="empty"><i class="ti ti-${isSales?"receipt-off":"package-off"}"></i>ยังไม่มีรายการ</div>`
+    :list.map(item=>isSales
+      ?`<div class="tx-item">
+          <div class="tx-left">
+            <div class="tname">${item.customer}</div>
+            <div class="tmeta">${item.date}<br>${Object.entries(item.qty).filter(([,v])=>v>0).map(([k,v])=>k+": "+v).join(" · ")}</div>
+          </div>
+          <div class="tx-right">
+            <div class="tamt">${fmt(item.total)}</div>
+            <span class="tx-tag tag-zone">${item.zone}</span><br>
+            <button class="del-btn" onclick="deleteSale(${item.id})"><i class="ti ti-trash"></i></button>
+          </div>
+        </div>`
+      :`<div class="tx-item">
+          <div class="tx-left">
+            <div class="tname">${item.product}</div>
+            <div class="tmeta">${item.date} · ${item.qty} ถุง/ถัง<br>GP: ${fmt(item.gpTotal)}</div>
+          </div>
+          <div class="tx-right">
+            <div class="tamt">${fmt(item.cost)}</div>
+            <span class="tx-tag tag-sup">${item.supplier}</span><br>
+            <button class="del-btn" onclick="deletePurchase(${item.id})"><i class="ti ti-trash"></i></button>
+          </div>
+        </div>`
+    ).join("");
+
+  return `
+    <div class="tab-row">
+      <button class="tab-pill${histTab==="sales"?" active":""}" onclick="setHistTab('sales')">การขาย (${sales.length})</button>
+      <button class="tab-pill${histTab==="purchases"?" active":""}" onclick="setHistTab('purchases')">การซื้อ (${purchases.length})</button>
+    </div>
+    <div class="card" style="padding:4px 14px">${items}</div>`;
+}
+
+function setHistTab(t){histTab=t;render();}
+function deleteSale(id){if(confirm("ลบรายการนี้?")){sales=sales.filter(s=>s.id!==id);save();render();}}
+function deletePurchase(id){if(confirm("ลบรายการนี้?")){purchases=purchases.filter(p=>p.id!==id);save();render();}}
+
+// ── CUSTOMERS ──────────────────────────────────────────
+function renderCustomers(){
+  const custTotals={};
+  sales.forEach(s=>{custTotals[s.customer]=(custTotals[s.customer]||0)+s.total;});
+
+  const allCusts=Object.entries(CUSTOMERS).flatMap(([zone,custs])=>custs.map(c=>({name:c,zone})));
+  const filtered=allCusts.filter(c=>
+    (custZone==="all"||c.zone===custZone)&&
+    (custSearch===""||c.name.includes(custSearch))
+  );
+  const sorted=[...filtered].sort((a,b)=>(custTotals[b.name]||0)-(custTotals[a.name]||0));
+
+  const pills=`<button class="tab-pill${custZone==="all"?" active":""}" onclick="setCustZone('all')">ทั้งหมด</button>`+
+    ZONES.map(z=>`<button class="tab-pill${custZone===z?" active":""}" onclick="setCustZone('${z}')">${z}</button>`).join("");
+
+  const items=sorted.map(c=>`
+    <div class="cust-item">
+      <div class="cust-avatar">${c.name[0]}</div>
+      <div style="flex:1;min-width:0">
+        <div class="cust-name">${c.name}</div>
+        <div class="cust-zone">${c.zone}</div>
+      </div>
+      <div class="cust-amt">${custTotals[c.name]>0?fmt(custTotals[c.name]):"-"}</div>
+    </div>`).join("");
+
+  return `
+    <div class="field">
+      <input placeholder="ค้นหาลูกค้า..." value="${custSearch}"
+        oninput="custSearch=this.value;render()"/>
+    </div>
+    <div class="tab-row">${pills}</div>
+    <div style="font-size:12px;color:#94a3b8;margin-bottom:10px">${filtered.length} ลูกค้า</div>
+    <div class="card" style="padding:4px 14px">${items.length?items:`<div class="empty" style="padding:20px"><i class="ti ti-user-off"></i>ไม่พบลูกค้า</div>`}</div>`;
+}
+
+function setCustZone(z){custZone=z;render();}
+
+// Init
+const now=new Date();
+document.getElementById("month-label").textContent=now.toLocaleDateString("th-TH",{month:"long",year:"numeric"});
+render();
+</script>
+</body>
+</html>
